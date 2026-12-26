@@ -3,14 +3,14 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>Prueba VS Music</title>
+<title>Prueba de audio VS</title>
 <style>
 body {
   background: #10091c;
   color: white;
   font-family: Arial, sans-serif;
   text-align: center;
-  padding-top: 100px;
+  padding-top: 80px;
 }
 button {
   padding: 15px 25px;
@@ -22,15 +22,18 @@ button {
   cursor: pointer;
   font-size: 16px;
 }
+#status { margin-top: 25px; }
 </style>
 </head>
 <body>
 
 <h1>TORNEO DEL ABISMO</h1>
-<h2 id="status">VS preparado</h2>
+
+<h2 id="status">Audio sin activar</h2>
 <h3 id="timer">60</h3>
 
-<button onclick="startVS()">INICIAR VS</button>
+<button onclick="activateAudio()">1. ACTIVAR AUDIO</button>
+<button onclick="startVS()">2. INICIAR VS</button>
 <button onclick="stopVS()">DETENER VS</button>
 
 <script>
@@ -39,14 +42,37 @@ const music = new Audio(
 );
 
 music.preload = "auto";
+music.volume = 0.7;
 
-const duration = 60;
-const fadeDuration = 1;
-
+let audioActivated = false;
 let endTimer = null;
 let fadeTimer = null;
 let countdownTimer = null;
 let endTime = null;
+
+const duration = 60;
+
+async function activateAudio() {
+  try {
+    // Desbloqueo inicial mediante interacción del usuario.
+    music.muted = true;
+    music.currentTime = 0;
+
+    await music.play();
+    music.pause();
+    music.currentTime = 0;
+    music.muted = false;
+    music.volume = 0.7;
+
+    audioActivated = true;
+    document.getElementById("status").textContent =
+      "¡AUDIO ACTIVADO! Ya puedes iniciar VS.";
+  } catch (error) {
+    audioActivated = false;
+    document.getElementById("status").textContent =
+      "No se pudo activar: " + error.message;
+  }
+}
 
 function clearTimers() {
   clearTimeout(endTimer);
@@ -59,13 +85,21 @@ function stopVS() {
   music.pause();
   music.currentTime = 0;
   music.volume = 0.7;
+  music.muted = false;
   endTime = null;
 
-  document.getElementById("status").textContent = "VS detenido";
   document.getElementById("timer").textContent = "60";
+  document.getElementById("status").textContent =
+    "VS detenido";
 }
 
 async function startVS() {
+  if (!audioActivated) {
+    document.getElementById("status").textContent =
+      "Primero debes activar el audio.";
+    return;
+  }
+
   clearTimers();
 
   music.pause();
@@ -76,34 +110,50 @@ async function startVS() {
 
   try {
     await music.play();
-    document.getElementById("status").textContent = "¡VS EN CURSO!";
+
+    document.getElementById("status").textContent =
+      "¡VS EN CURSO!";
   } catch (error) {
     document.getElementById("status").textContent =
-      "Error de reproducción: " + error.message;
+      "Error al iniciar: " + error.message;
     return;
   }
 
   countdownTimer = setInterval(() => {
-    const remaining = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
+    const remaining = Math.max(
+      0,
+      Math.ceil((endTime - Date.now()) / 1000)
+    );
+
     document.getElementById("timer").textContent = remaining;
   }, 100);
 
   endTimer = setTimeout(() => {
-    clearInterval(countdownTimer);
-
-    const fadeStartVolume = music.volume;
+    const initialVolume = music.volume;
     const fadeStart = Date.now();
 
     fadeTimer = setInterval(() => {
-      const progress = Math.min(1, (Date.now() - fadeStart) / 1000);
-      music.volume = fadeStartVolume * (1 - progress);
+      const progress = Math.min(
+        1,
+        (Date.now() - fadeStart) / 1000
+      );
+
+      music.volume = initialVolume * (1 - progress);
 
       if (progress >= 1) {
-        stopVS();
-        document.getElementById("status").textContent = "¡VS FINALIZADO!";
+        clearInterval(fadeTimer);
+        clearInterval(countdownTimer);
+
+        music.pause();
+        music.currentTime = 0;
+        music.volume = 0.7;
+
+        document.getElementById("timer").textContent = "0";
+        document.getElementById("status").textContent =
+          "¡VS FINALIZADO!";
       }
     }, 30);
-  }, (duration - fadeDuration) * 1000);
+  }, 59000);
 }
 </script>
 
