@@ -2,72 +2,110 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Prueba de música - VS</title>
-  <style>
-    body {
-      background: #10091c;
-      color: white;
-      font-family: Arial, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      margin: 0;
-      gap: 18px;
-    }
-
-    button {
-      background: #792cff;
-      color: white;
-      border: 0;
-      padding: 14px 28px;
-      border-radius: 8px;
-      font-size: 16px;
-      cursor: pointer;
-    }
-
-    audio {
-      width: min(90%, 400px);
-    }
-  </style>
+<meta charset="UTF-8">
+<title>Prueba VS Music</title>
+<style>
+body {
+  background: #10091c;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding-top: 100px;
+}
+button {
+  padding: 15px 25px;
+  margin: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: #792cff;
+  color: white;
+  cursor: pointer;
+  font-size: 16px;
+}
+</style>
 </head>
 <body>
 
-  <h1>Prueba de música VS</h1>
+<h1>TORNEO DEL ABISMO</h1>
+<h2 id="status">VS preparado</h2>
+<h3 id="timer">60</h3>
 
-  <button id="play">REPRODUCIR CANCIÓN</button>
-  <button id="stop">DETENER CANCIÓN</button>
+<button onclick="startVS()">INICIAR VS</button>
+<button onclick="stopVS()">DETENER VS</button>
 
-  <audio id="music" preload="auto"
-    src="https://ah8wmddw23kiqak4igtlt.onflat.page/instrumental.mp3">
-  </audio>
+<script>
+const music = new Audio(
+  "https://ah8wmddw23kiqak4igtlt.onflat.page/instrumental.mp3"
+);
 
-  <p id="status">Esperando prueba...</p>
+music.preload = "auto";
 
-  <script>
-    const music = document.getElementById("music");
-    const status = document.getElementById("status");
+const duration = 60;
+const fadeDuration = 1;
 
-    document.getElementById("play").addEventListener("click", async () => {
-      try {
-        music.currentTime = 0;
-        await music.play();
-        status.textContent = "¡La música está reproduciéndose!";
-      } catch (error) {
-        status.textContent = "Error: " + error.message;
-        console.error(error);
+let endTimer = null;
+let fadeTimer = null;
+let countdownTimer = null;
+let endTime = null;
+
+function clearTimers() {
+  clearTimeout(endTimer);
+  clearInterval(fadeTimer);
+  clearInterval(countdownTimer);
+}
+
+function stopVS() {
+  clearTimers();
+  music.pause();
+  music.currentTime = 0;
+  music.volume = 0.7;
+  endTime = null;
+
+  document.getElementById("status").textContent = "VS detenido";
+  document.getElementById("timer").textContent = "60";
+}
+
+async function startVS() {
+  clearTimers();
+
+  music.pause();
+  music.currentTime = 0;
+  music.volume = 0.7;
+
+  endTime = Date.now() + duration * 1000;
+
+  try {
+    await music.play();
+    document.getElementById("status").textContent = "¡VS EN CURSO!";
+  } catch (error) {
+    document.getElementById("status").textContent =
+      "Error de reproducción: " + error.message;
+    return;
+  }
+
+  countdownTimer = setInterval(() => {
+    const remaining = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
+    document.getElementById("timer").textContent = remaining;
+  }, 100);
+
+  endTimer = setTimeout(() => {
+    clearInterval(countdownTimer);
+
+    const fadeStartVolume = music.volume;
+    const fadeStart = Date.now();
+
+    fadeTimer = setInterval(() => {
+      const progress = Math.min(1, (Date.now() - fadeStart) / 1000);
+      music.volume = fadeStartVolume * (1 - progress);
+
+      if (progress >= 1) {
+        stopVS();
+        document.getElementById("status").textContent = "¡VS FINALIZADO!";
       }
-    });
-
-    document.getElementById("stop").addEventListener("click", () => {
-      music.pause();
-      music.currentTime = 0;
-      status.textContent = "Música detenida.";
-    });
-  </script>
+    }, 30);
+  }, (duration - fadeDuration) * 1000);
+}
+</script>
 
 </body>
 </html>
