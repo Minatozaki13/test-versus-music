@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prueba de música - VS</title>
+  <style>
+    body {
+      background: #10091c;
+      color: white;
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      gap: 18px;
+    }
+
+    button {
+      background: #792cff;
+      color: white;
+      border: 0;
+      padding: 14px 28px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    audio {
+      width: min(90%, 400px);
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Prueba de música VS</h1>
+
+  <button id="play">REPRODUCIR CANCIÓN</button>
+  <button id="stop">DETENER CANCIÓN</button>
+
+  <audio id="music" preload="auto"
+    src="https://ah8wmddw23kiqak4igtlt.onflat.page/instrumental.mp3">
+  </audio>
+
+  <p id="status">Esperando prueba...</p>
+
+  <script>
+    const music = document.getElementById("music");
+    const status = document.getElementById("status");
+
+    document.getElementById("play").addEventListener("click", async () => {
+      try {
+        music.currentTime = 0;
+        await music.play();
+        status.textContent = "¡La música está reproduciéndose!";
+      } catch (error) {
+        status.textContent = "Error: " + error.message;
+        console.error(error);
+      }
+    });
+
+    document.getElementById("stop").addEventListener("click", () => {
+      music.pause();
+      music.currentTime = 0;
+      status.textContent = "Música detenida.";
+    });
+  </script>
+
+</body>
+</html>
